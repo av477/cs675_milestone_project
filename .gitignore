@@ -1,0 +1,13 @@
+# Large data files: too big for GitHub (100 MB limit) and rebuilt by the scripts.
+# master_stock_data.csv comes from the Kaggle dataset "S&P 500 US Stock Market Data 2026".
+data/master_stock_data.csv
+data/clean_daily.parquet
+data/features.parquet
+# SEC EDGAR download cache, rebuilt by `python earnings.py`
+data/edgar_cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
