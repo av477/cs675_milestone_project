@@ -15,6 +15,9 @@
     "ma_gap200",
     "volu_ratio",
     "hl_range",
-    "max_ret21"
+    "max_ret21",
+    "days_since_earn",
+    "ear3",
+    "earn_window"
   ]
 }

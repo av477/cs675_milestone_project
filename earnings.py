@@ -64,10 +64,32 @@ REQUEST_PAUSE = 0.15        # SEC limit is 10 requests/second
 
 # Tickers whose SEC ticker differs from the one in our data: {"OURS": "SEC"}.
 TICKER_ALIASES = {}
-# Extra CIKs to merge in, e.g. a predecessor company that filed under another
-# CIK before a merger or reorganization: {"TICKER": ["0000123456"]}.
-# Only add a CIK after checking it on https://www.sec.gov/edgar/search/
-EXTRA_CIKS = {}
+# Extra CIKs to merge in: {"TICKER": [(cik, last_date or None)]}. Mostly predecessor
+# companies whose filings sit under an older CIK after a holding-company
+# reorganization or redomicile; last_date drops that CIK's later filings when the
+# old entity kept filing as something else. Each was checked by name on EDGAR.
+EXTRA_CIKS = {
+    "EA":    [("0000712515", None)],          # Electronic Arts (no longer in SEC ticker list)
+    "WBD":   [("0001437107", None)],          # Warner Bros. Discovery (no longer in SEC ticker list)
+    "XOM":   [("0000034088", None)],          # Exxon Mobil Corp, before ExxonMobil Holdings (2026)
+    "BLK":   [("0001364742", None)],          # BlackRock (now BlackRock Finance), before 2024 holdco
+    "APA":   [("0000006769", None)],          # Apache Corp, before APA Corp (2021)
+    "LIN":   [("0000884905", None)],          # Praxair (now Linde Inc), before Linde plc (2018)
+    "DIS":   [("0001001039", None)],          # old Walt Disney (TWDC Enterprises 18), before 2019
+    "CI":    [("0000701221", None)],          # old Cigna Corp (Cigna Holding Co), before 2018
+    "STE":   [("0000815065", None),           # STERIS Corp, before 2015
+              ("0001624899", None)],          # STERIS Ltd (UK plc), 2015-2019
+    "DD":    [("0000030554", "2017-08-31")],  # E.I. du Pont (EIDP) until the DowDuPont merger
+    "BKR":   [("0000808362", "2017-07-03")],  # Baker Hughes Inc (now Holdings LLC), before 2017
+    "GOOGL": [("0001288776", None)],          # Google Inc, before Alphabet (2015)
+    "AVGO":  [("0001441634", None),           # Avago Technologies, 2009-2016
+              ("0001649338", None)],          # Broadcom Ltd (now Broadcom Pte), 2016-2018
+    "ETN":   [("0000031277", None)],          # Eaton Corp, before Eaton plc (2012)
+    "ICE":   [("0001174746", None)],          # IntercontinentalExchange Inc, before 2013 holdco
+    "ACN":   [("0001134538", None)],          # Accenture Ltd, before Accenture plc (2009)
+    "DUK":   [("0000030371", "2006-04-02")],  # old Duke Energy Corp, before the 2006 holdco
+    "ORCL":  [("0000777676", None)],          # old Oracle Corp (Oracle Systems), before 2006
+}
 
 
 # ---------------------------------------------------------------- download
@@ -117,8 +139,8 @@ def earnings_events(filings):
         return filings
     f = filings[filings.form == "8-K"].copy()
     has_item = f["items"].fillna("").map(
-        lambda s: bool(EARNINGS_ITEMS & {i.strip() for i in s.split(",")}))
-    f = f[has_item]
+        lambda s: bool(EARNINGS_ITEMS & {i.strip() for i in s.split(",")})).astype(bool)
+    f = f[has_item]   # (astype: an empty object mask would select columns, not rows)
     f["filing_date"] = pd.to_datetime(f.filingDate)
     # acceptanceDateTime looks like "2024-08-01T16:30:42.000Z"; the clock time is
     # read as US Eastern. If it were UTC instead, this only marks more releases
@@ -137,13 +159,15 @@ def download(tickers, user_agent):
     rows, missing = [], []
     for i, tk in enumerate(tickers, 1):
         sec_tk = TICKER_ALIASES.get(tk, tk).upper()
-        ciks = [c for c in [cik_map.get(sec_tk), cik_map.get(sec_tk.replace("-", "."))] if c][:1]
-        ciks += EXTRA_CIKS.get(tk, [])
+        ciks = [(c, None) for c in [cik_map.get(sec_tk), cik_map.get(sec_tk.replace("-", "."))] if c][:1]
+        ciks += [c for c in EXTRA_CIKS.get(tk, []) if c[0] not in {x[0] for x in ciks}]
         if not ciks:
             missing.append(tk)
             continue
-        for cik in ciks:
+        for cik, last_date in ciks:
             ev = earnings_events(edgar.filings(cik))
+            if last_date and len(ev):
+                ev = ev[ev.filing_date <= last_date]
             if len(ev):
                 rows.append(ev.assign(Ticker=tk, cik=cik))
         if i % 20 == 0 or i == len(tickers):

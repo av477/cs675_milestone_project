@@ -8,20 +8,27 @@ answer: which stocks will beat the market tomorrow?
 Features are converted to cross-sectional ranks each day (-0.5 .. +0.5), so every
 day looks alike to the models and outliers / price levels do not matter.
 
-Input : data/clean_daily.parquet
+The earnings features (days since the last earnings release, the 3-day earnings
+reaction, and an earnings-window flag) come from earnings.py and are merged in
+already ranked.
+
+Input : data/clean_daily.parquet, data/earnings_features.parquet
 Output: data/features.parquet
-Run   : python features.py
+Run   : python earnings.py   (once, downloads from SEC EDGAR)
+        python features.py
 """
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from earnings import EARN_FEATURES, OUT_FEATURES as EARNINGS_IN
+
 DATA = Path(__file__).resolve().parent / "data"
 IN = DATA / "clean_daily.parquet"
 OUT = DATA / "features.parquet"
 
-FEATURES = [
+PRICE_FEATURES = [
     "r1",          # today's return (short-term reversal)
     "r5",          # 1-week return
     "r21",         # 1-month return
@@ -35,6 +42,7 @@ FEATURES = [
     "hl_range",    # (High - Low) / Close: intraday range
     "max_ret21",   # biggest daily return in the past month ("lottery" effect)
 ]
+FEATURES = PRICE_FEATURES + EARN_FEATURES
 
 
 def main():
@@ -62,8 +70,15 @@ def main():
     f["y"] = f["fwd_ret"] - f.groupby("Date")["fwd_ret"].transform("mean")
 
     # cross-sectional rank transform: -0.5 (lowest that day) .. +0.5 (highest)
-    ranks = f.groupby("Date")[FEATURES].rank(pct=True) - 0.5
-    f[FEATURES] = ranks.fillna(0.0).astype("float32")   # missing (new stocks) -> neutral
+    ranks = f.groupby("Date")[PRICE_FEATURES].rank(pct=True) - 0.5
+    f[PRICE_FEATURES] = ranks.fillna(0.0).astype("float32")   # missing (new stocks) -> neutral
+
+    # earnings features: already ranked by earnings.py
+    if not EARNINGS_IN.exists():
+        raise SystemExit(f"{EARNINGS_IN.name} not found: run `python earnings.py` first")
+    earn = pd.read_parquet(EARNINGS_IN)
+    f = f.merge(earn, on=["Date", "Ticker"], how="left")
+    f[EARN_FEATURES] = f[EARN_FEATURES].fillna(0.0).astype("float32")
 
     f = f.sort_values(["Date", "Ticker"]).reset_index(drop=True)
     f.to_parquet(OUT, index=False)

@@ -1,0 +1,20 @@
+{
+  "K": 10,
+  "embargo_days": 5,
+  "quantile": 0.1,
+  "cost_bps": 5,
+  "features": [
+    "r1",
+    "r5",
+    "r21",
+    "r63",
+    "mom_12_1",
+    "vol21",
+    "vol63",
+    "ma_gap21",
+    "ma_gap200",
+    "volu_ratio",
+    "hl_range",
+    "max_ret21"
+  ]
+}

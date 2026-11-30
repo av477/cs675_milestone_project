@@ -1,0 +1,121 @@
+loaded 1,414,230 rows
+
+=== fold 1/10: train 2000-01-03 -> 2002-06-03 (108,820 rows) | test 2002-06-11 -> 2004-11-09 (113,491 rows)
+  OLS Linear Regression          IC +0.0178  net Sharpe +0.72  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0178  net Sharpe +0.69  tuned=10.0  (0s)
+  Lasso (L1)                     IC +0.0233  net Sharpe +0.87  tuned=3e-05  (1s)
+  Logistic Regression            IC +0.0219  net Sharpe +0.29  tuned=0.01  (0s)
+  Random Forest                  IC +0.0224  net Sharpe +1.39  tuned=None  (4s)
+  LightGBM (Gradient Boosting)   IC +0.0208  net Sharpe +1.27  tuned=50  (2s)
+
+=== fold 2/10: train 2000-01-03 -> 2004-11-02 (222,296 rows) | test 2004-11-10 -> 2007-04-16 (118,738 rows)
+  OLS Linear Regression          IC +0.0135  net Sharpe -1.11  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0135  net Sharpe -1.11  tuned=10.0  (0s)
+  Lasso (L1)                     IC +0.0135  net Sharpe -1.18  tuned=1e-06  (1s)
+  Logistic Regression            IC +0.0208  net Sharpe -1.91  tuned=1.0  (1s)
+  Random Forest                  IC +0.0151  net Sharpe -0.60  tuned=None  (7s)
+  LightGBM (Gradient Boosting)   IC +0.0175  net Sharpe -0.77  tuned=50  (2s)
+
+=== fold 3/10: train 2000-01-03 -> 2007-04-09 (340,984 rows) | test 2007-04-17 -> 2009-09-15 (122,741 rows)
+  OLS Linear Regression          IC +0.0181  net Sharpe +1.11  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0182  net Sharpe +1.07  tuned=1000.0  (1s)
+  Lasso (L1)                     IC +0.0185  net Sharpe +0.94  tuned=1e-05  (1s)
+  Logistic Regression            IC +0.0293  net Sharpe +0.54  tuned=0.0001  (1s)
+  Random Forest                  IC +0.0235  net Sharpe +1.73  tuned=None  (9s)
+  LightGBM (Gradient Boosting)   IC +0.0230  net Sharpe +1.31  tuned=50  (2s)
+
+=== fold 4/10: train 2000-01-03 -> 2009-09-08 (463,700 rows) | test 2009-09-16 -> 2012-02-14 (126,355 rows)
+  OLS Linear Regression          IC +0.0085  net Sharpe +0.17  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0081  net Sharpe +0.12  tuned=1000.0  (1s)
+  Lasso (L1)                     IC +0.0102  net Sharpe +0.83  tuned=0.0001  (1s)
+  Logistic Regression            IC +0.0176  net Sharpe +0.28  tuned=0.0001  (1s)
+  Random Forest                  IC +0.0123  net Sharpe +0.59  tuned=None  (10s)
+  LightGBM (Gradient Boosting)   IC +0.0138  net Sharpe -0.24  tuned=72  (5s)
+
+=== fold 5/10: train 2000-01-03 -> 2012-02-07 (590,020 rows) | test 2012-02-15 -> 2014-07-18 (131,700 rows)
+  OLS Linear Regression          IC +0.0132  net Sharpe -0.61  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0132  net Sharpe -0.61  tuned=10.0  (1s)
+  Lasso (L1)                     IC +0.0101  net Sharpe +0.14  tuned=0.0001  (1s)
+  Logistic Regression            IC +0.0225  net Sharpe -1.80  tuned=0.001  (2s)
+  Random Forest                  IC +0.0135  net Sharpe -0.40  tuned=None  (11s)
+  LightGBM (Gradient Boosting)   IC +0.0172  net Sharpe -0.22  tuned=50  (3s)
+
+=== fold 6/10: train 2000-01-03 -> 2014-07-11 (721,670 rows) | test 2014-07-21 -> 2016-12-15 (135,144 rows)
+  OLS Linear Regression          IC +0.0144  net Sharpe -0.32  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0144  net Sharpe -0.32  tuned=10.0  (1s)
+  Lasso (L1)                     IC +0.0144  net Sharpe -0.34  tuned=1e-07  (2s)
+  Logistic Regression            IC +0.0261  net Sharpe -1.13  tuned=0.1  (2s)
+  Random Forest                  IC +0.0154  net Sharpe +0.01  tuned=None  (12s)
+  LightGBM (Gradient Boosting)   IC +0.0145  net Sharpe -0.61  tuned=50  (4s)
+
+=== fold 7/10: train 2000-01-03 -> 2016-12-08 (856,804 rows) | test 2016-12-16 -> 2019-05-21 (135,801 rows)
+  OLS Linear Regression          IC +0.0049  net Sharpe -1.25  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0049  net Sharpe -1.18  tuned=1000.0  (1s)
+  Lasso (L1)                     IC +0.0049  net Sharpe -1.20  tuned=1e-06  (2s)
+  Logistic Regression            IC +0.0214  net Sharpe -1.39  tuned=1.0  (2s)
+  Random Forest                  IC +0.0085  net Sharpe -0.81  tuned=None  (12s)
+  LightGBM (Gradient Boosting)   IC +0.0099  net Sharpe -0.60  tuned=50  (4s)
+
+=== fold 8/10: train 2000-01-03 -> 2019-05-14 (992,590 rows) | test 2019-05-22 -> 2021-10-19 (139,214 rows)
+  OLS Linear Regression          IC +0.0138  net Sharpe +0.11  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0137  net Sharpe +0.04  tuned=10000.0  (1s)
+  Lasso (L1)                     IC +0.0137  net Sharpe +0.06  tuned=1e-06  (2s)
+  Logistic Regression            IC +0.0241  net Sharpe -0.85  tuned=0.1  (2s)
+  Random Forest                  IC +0.0068  net Sharpe -0.18  tuned=None  (13s)
+  LightGBM (Gradient Boosting)   IC +0.0133  net Sharpe -0.45  tuned=50  (5s)
+
+=== fold 9/10: train 2000-01-03 -> 2021-10-12 (1,131,779 rows) | test 2021-10-20 -> 2024-03-22 (140,617 rows)
+  OLS Linear Regression          IC +0.0093  net Sharpe -0.22  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0093  net Sharpe -0.22  tuned=10.0  (1s)
+  Lasso (L1)                     IC +0.0092  net Sharpe -0.21  tuned=1e-07  (3s)
+  Logistic Regression            IC +0.0236  net Sharpe -1.10  tuned=1.0  (3s)
+  Random Forest                  IC +0.0129  net Sharpe -0.21  tuned=None  (14s)
+  LightGBM (Gradient Boosting)   IC +0.0140  net Sharpe +0.09  tuned=50  (5s)
+
+=== fold 10/10: train 2000-01-03 -> 2024-03-15 (1,272,391 rows) | test 2024-03-25 -> 2026-08-27 (140,684 rows)
+  OLS Linear Regression          IC +0.0236  net Sharpe +0.63  tuned=None  (0s)
+  Ridge (L2)                     IC +0.0236  net Sharpe +0.63  tuned=10.0  (2s)
+  Lasso (L1)                     IC +0.0236  net Sharpe +0.58  tuned=1e-07  (3s)
+  Logistic Regression            IC +0.0273  net Sharpe -0.33  tuned=1.0  (3s)
+  Random Forest                  IC +0.0173  net Sharpe +0.22  tuned=None  (13s)
+  LightGBM (Gradient Boosting)   IC +0.0174  net Sharpe +0.10  tuned=50  (7s)
+
+                                             ic_mean  ic_std  folds_ic_positive     auc  accuracy    r2_oos  gross_sharpe  net_sharpe  net_sharpe_std  folds_net_sharpe_positive  net_ann_return  turnover  full_oos_ann_return  full_oos_ann_vol  full_oos_sharpe  full_oos_max_drawdown  full_oos_hit_rate
+model                                                                                                                                                                                                                                                                                                      
+Logistic Regression                          0.0235  0.0034                 10  0.5117    0.5115       NaN        1.1484     -0.7405          0.8900                          3         -0.1029    2.5353              -0.1028            0.2046          -0.5027                -0.9742             0.4746
+LightGBM (Gradient Boosting)                 0.0161  0.0039                 10  0.5078    0.5081   -0.0007        1.5073     -0.0107          0.7448                          4          0.0290    2.0404               0.0290            0.2035           0.1427                -0.7553             0.4886
+Random Forest                                0.0148  0.0053                 10  0.5074    0.5084   -0.0003        1.3528      0.1752          0.8355                          5          0.0737    1.7160               0.0738            0.2254           0.3274                -0.7223             0.4955
+Rule: 1-week reversal (-r5)                  0.0147  0.0049                 10  0.5067    0.5049 -312.0808        0.7548     -0.3276          0.6290                          2         -0.0340    1.5945              -0.0340            0.2369          -0.1434                -0.9035             0.4783
+Lasso (L1)                                   0.0141  0.0061                 10  0.5068    0.5052   -0.0001        1.1699      0.0513          0.7933                          6          0.0473    1.7023               0.0473            0.2362           0.2003                -0.7637             0.4863
+OLS Linear Regression                        0.0137  0.0054                 10  0.5070    0.5059   -0.0003        1.2287     -0.0763          0.7795                          5          0.0321    1.8981               0.0321            0.2329           0.1380                -0.7833             0.4822
+Ridge (L2)                                   0.0137  0.0054                 10  0.5070    0.5059   -0.0003        1.2139     -0.0871          0.7532                          5          0.0282    1.8993               0.0282            0.2356           0.1199                -0.8004             0.4840
+Rule: 12-1 momentum                          0.0118  0.0068                  9  0.5069    0.5048 -309.2367        0.0125     -0.1384          0.5455                          5         -0.0612    0.2627              -0.0613            0.2675          -0.2291                -0.9370             0.5227
+Benchmark: equal-weight market (long only)      NaN     NaN                  0     NaN       NaN       NaN           NaN      1.1081          0.4924                         10          0.1782       NaN               0.1782            0.1955           0.9114                -0.5005             0.5557
+
+=== leakage demo: ordinary shuffled K-fold ===
+  leak demo Ridge (L2) fold 1: IC 0.0160
+  leak demo Ridge (L2) fold 2: IC 0.0103
+  leak demo Ridge (L2) fold 3: IC 0.0189
+  leak demo Ridge (L2) fold 4: IC 0.0165
+  leak demo Ridge (L2) fold 5: IC 0.0170
+  leak demo Ridge (L2) fold 6: IC 0.0120
+  leak demo Ridge (L2) fold 7: IC 0.0116
+  leak demo Ridge (L2) fold 8: IC 0.0188
+  leak demo Ridge (L2) fold 9: IC 0.0149
+  leak demo Ridge (L2) fold 10: IC 0.0156
+  leak demo LightGBM (Gradient Boosting) fold 1: IC 0.0170
+  leak demo LightGBM (Gradient Boosting) fold 2: IC 0.0181
+  leak demo LightGBM (Gradient Boosting) fold 3: IC 0.0199
+  leak demo LightGBM (Gradient Boosting) fold 4: IC 0.0159
+  leak demo LightGBM (Gradient Boosting) fold 5: IC 0.0175
+  leak demo LightGBM (Gradient Boosting) fold 6: IC 0.0158
+  leak demo LightGBM (Gradient Boosting) fold 7: IC 0.0144
+  leak demo LightGBM (Gradient Boosting) fold 8: IC 0.0222
+  leak demo LightGBM (Gradient Boosting) fold 9: IC 0.0191
+  leak demo LightGBM (Gradient Boosting) fold 10: IC 0.0190
+model
+LightGBM (Gradient Boosting)    0.017878
+Ridge (L2)                      0.015160
+Name: ic_mean, dtype: float64
+
+done
