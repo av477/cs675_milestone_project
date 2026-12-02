@@ -7,9 +7,13 @@ This project cleans 26 years of daily price data for 232 S&P 500 stocks, builds
 price-based and **earnings-release** features (from SEC EDGAR 8-K filings), and compares
 linear models, tree ensembles and simple trading rules with a **walk-forward K-fold
 backtest** that never lets a model see the future. It also includes an event study of
-how stocks move around their earnings releases.
+how stocks move around their earnings releases, and **1-, 5- and 10-year price
+projections** for 10 large stocks, checked against what actually happened.
 
 **Dataset:** [S&P 500 US Stock Market Data 2026](https://www.kaggle.com/datasets/parsalatifi/s-and-p-500-us-stock-market-data) (Kaggle, parsalatifi)
+
+**Part of the group project:** this repository is linked as the git submodule
+`cs675_milestone_project/` in [ap3478/CS675-Project](https://github.com/ap3478/CS675-Project).
 
 ---
 
@@ -22,6 +26,7 @@ how stocks move around their earnings releases.
 - [How the backtest works](#how-the-backtest-works)
 - [Results](#results)
 - [Earnings event study](#earnings-event-study)
+- [Price projections (1, 5 and 10 years)](#price-projections-1-5-and-10-years)
 - [Project structure](#project-structure)
 - [Caveats](#caveats)
 
@@ -37,6 +42,7 @@ how stocks move around their earnings releases.
 | 4. Walk-forward backtest | `backtest.py` | `data/features.parquet` | `results/`, `models/` |
 | 5. Earnings event study | `earnings_event_study.py` | clean prices + earnings dates | `results/earnings_event_study/` |
 | 6. Earnings screens by quarter | `earnings_quarter_analysis.py` | clean prices + earnings dates | `results/earnings_event_study/quarter_*.csv` |
+| 7. Price projections | `price_projection.py` | `data/clean_daily.parquet` | `results/price_projection/` |
 
 **Cleaning rules** (`clean_data.py`): returns use **Adj Close** (split- and dividend-adjusted),
 prices of 0 are treated as missing, a suspicious ticker (CICC) is removed, and only data
@@ -112,6 +118,14 @@ python earnings_event_study.py --tickers AAPL MSFT NVDA JPM XOM
 ```bash
 python earnings_quarter_analysis.py --years 10
 ```
+
+```bash
+python price_projection.py
+```
+
+Projects AAPL, MSFT, NVDA, AMZN, GOOGL, JPM, XOM, JNJ, KO and BRK-B with both methods.
+Choose other stocks or one method with `--tickers TSLA COST ...` and `--methods own` (or
+`shrunk`).
 
 ---
 
@@ -235,6 +249,66 @@ measures the **market's reaction**, not an EPS beat. Full write-up:
 
 ---
 
+## Price projections (1, 5 and 10 years)
+
+> A statistical exercise for the course, not investment advice.
+
+The daily models above can rank stocks for tomorrow, but they can't predict where a price
+will be in years (their out-of-sample R² is about 0). So `price_projection.py` uses the
+standard long-run model of stock prices, a random walk with drift (log-normal prices),
+starting from the last price on 2026-08-31. Each projection has a **median** and
+**50% and 80% ranges**, plus the **% change** from today's price. Prices are share prices
+(split-adjusted Close) without dividends.
+
+Two ways to set each stock's growth rate:
+
+1. **Own past performance:** the stock's own average yearly growth since 2000, i.e.
+   "what if it keeps doing what it did before?"
+2. **Shrunk toward the average stock** (empirical Bayes): the stock's own history is
+   weighted by how reliable it is. Past growth barely predicted future growth across the
+   231 stocks (decade-to-decade slope −0.01 to +0.08), so every stock ends up at the
+   average **9.2% a year**, and only the width of the range differs.
+
+Median projections (change from today's price):
+
+| Stock | Now | Own past: 1 / 5 / 10 years | Shrunk: 1 / 5 / 10 years |
+|---|---|---|---|
+| AAPL | $317 | $393 (+24%) / $935 (+195%) / $2,761 (+772%) | $346 (+9%) / $493 (+56%) / $767 (+142%) |
+| MSFT | $507 | $550 (+8%) / $762 (+50%) / $1,144 (+126%) | $554 (+9%) / $789 (+56%) / $1,227 (+142%) |
+| NVDA | $221 | $295 (+34%) / $943 (+327%) / $4,029 (+1,725%) | $241 (+9%) / $343 (+56%) / $534 (+142%) |
+| AMZN | $260 | $303 (+17%) / $558 (+115%) / $1,197 (+361%) | $284 (+9%) / $404 (+56%) / $629 (+142%) |
+| GOOGL | $339 | $424 (+25%) / $1,036 (+205%) / $3,160 (+831%) | $371 (+9%) / $528 (+56%) / $821 (+142%) |
+| JPM | $356 | $384 (+8%) / $518 (+45%) / $753 (+111%) | $389 (+9%) / $554 (+56%) / $861 (+142%) |
+| XOM | $161 | $170 (+5%) / $210 (+30%) / $274 (+70%) | $176 (+9%) / $250 (+56%) / $389 (+142%) |
+| JNJ | $266 | $284 (+7%) / $370 (+39%) / $514 (+93%) | $290 (+9%) / $413 (+56%) / $643 (+142%) |
+| KO | $89 | $93 (+4%) / $110 (+24%) / $136 (+54%) | $97 (+9%) / $138 (+56%) / $214 (+142%) |
+| BRK-B | $504 | $557 (+11%) / $831 (+65%) / $1,369 (+172%) | $551 (+9%) / $784 (+56%) / $1,219 (+142%) |
+
+The ranges are wide: for example NVDA's 10-year 80% range is $305–$53,179 with its own past
+growth and $63–$4,507 with the shrunk growth.
+
+**Checked against the past:** both methods were refitted with data only up to 1, 5 and 10
+years before 2026-08-31 and compared with the actual 2026 prices of all ~220 stocks.
+
+| Horizon | Inside the 80% range: own past / shrunk | Typical miss of the median: own past / shrunk |
+|---|---|---|
+| 1 year | 87% / 86% | ×1.19 / ×1.17 |
+| 5 years | 90% / 88% | ×1.56 / ×1.40 |
+| 10 years | 91% / 85% | ×1.83 / ×1.57 |
+
+- Both methods' ranges are honest: the actual price landed inside the 80% range 85–91% of
+  the time.
+- The shrunk median was more accurate over 5 and 10 years. For the 10 stocks above, own past
+  performance did better over 10 years, mostly because they were picked today as big
+  winners (survivorship bias).
+
+Full tables, both 80% and 50% ranges, and the stock-by-stock check:
+[results/price_projection/PROJECTIONS.md](results/price_projection/PROJECTIONS.md).
+The charts `projection_fan_own_history.png` and `projection_fan.png` show 10 years of
+history, the current price, and the projected median and ranges for each stock.
+
+---
+
 ## Project structure
 
 ```
@@ -245,6 +319,7 @@ measures the **market's reaction**, not an EPS beat. Full write-up:
 ├── backtest.py                  # Step 4: walk-forward K-fold backtest
 ├── earnings_event_study.py      # Event study around earnings releases
 ├── earnings_quarter_analysis.py # Earnings beat rates by quarter
+├── price_projection.py          # 1-, 5- and 10-year price projections and their check
 ├── data/
 │   ├── earnings_dates.parquet       # one row per earnings release (included)
 │   ├── earnings_features.parquet    # ranked earnings features (included)
@@ -257,7 +332,8 @@ measures the **market's reaction**, not an EPS beat. Full write-up:
     ├── equity_curves.png, model_comparison.png
     ├── leak_demo_shuffled_kfold.csv
     ├── baseline_price_only/     # the same backtest with the 12 price features only
-    └── earnings_event_study/    # event study, screens, quarter analysis, FINDINGS.md
+    ├── earnings_event_study/    # event study, screens, quarter analysis, FINDINGS.md
+    └── price_projection/        # projections (CSV), charts, past-forecast check, PROJECTIONS.md
 ```
 
 Load a saved model with `joblib.load("models/random_forest.joblib")`. It was trained on
@@ -274,5 +350,8 @@ data from 2000 to 2024-03-15 (fold 10), and `models/config.json` lists its featu
   on the same data makes the winners look better than they really are.
 - **Earnings data:** some companies file extra 8-K Item 2.02 updates mid-quarter (for
   example XOM), which adds a few releases that aren't quarterly results.
+- **Price projections** use price history only (no earnings, valuation or economic data),
+  assume normally distributed log returns (real markets have more extreme moves), and
+  leave out dividends, which would add about 2–3% a year for KO, XOM and JNJ.
 - `results/REPORT.md` describes the earlier 12-feature run; the table above is the
   current 15-feature run.
