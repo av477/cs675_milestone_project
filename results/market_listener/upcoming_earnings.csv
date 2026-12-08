@@ -1,0 +1,31 @@
+ticker,report_date,time,eps_forecast,fiscal_quarter,source,fetched_at,days_until
+AVGO,2026-12-09,after close,$3.45,Oct/2026,nasdaq,2026-12-06T13:50:12+00:00,3
+COST,2026-12-10,after close,$4.88,Nov/2026,nasdaq,2026-12-06T13:50:12+00:00,4
+ORCL,2026-12-14,after close,$1.56,Nov/2026,nasdaq,2026-12-06T13:50:12+00:00,8
+MU,2026-12-17,after close,$37.95,Nov/2026,nasdaq,2026-12-06T13:50:12+00:00,11
+JPM,2027-01-14,before open,$5.94,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,39
+BAC,2027-01-15,before open,$1.13,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,40
+NFLX,2027-01-19,not given,$0.67,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,44
+GOOGL,2027-01-20,estimate,,last release 2026-07-22,estimate,2026-12-06T13:50:12+00:00,45
+UNH,2027-01-26,not given,$2.28,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,51
+V,2027-01-26,estimate,,last release 2026-07-28,estimate,2026-12-06T13:50:12+00:00,51
+LRCX,2027-01-27,not given,$2.34,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,52
+META,2027-01-27,not given,$8.14,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,52
+MSFT,2027-01-27,not given,$4.86,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,52
+NOW,2027-01-27,not given,$0.62,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,52
+QCOM,2027-01-27,estimate,,last release 2026-07-29,estimate,2026-12-06T13:50:12+00:00,52
+TSLA,2027-01-27,not given,$0.24,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,52
+AAPL,2027-01-28,estimate,,last release 2026-07-30,estimate,2026-12-06T13:50:12+00:00,53
+INTC,2027-01-28,not given,$0.15,Dec/2026,nasdaq,2026-12-06T13:50:12+00:00,53
+AMZN,2027-01-29,estimate,,last release 2026-07-30,estimate,2026-12-06T13:50:12+00:00,54
+XOM,2027-01-29,estimate,,last release 2026-07-31,estimate,2026-12-06T13:50:12+00:00,54
+PLTR,2027-02-01,estimate,,last release 2026-08-03,estimate,2026-12-06T13:50:12+00:00,57
+AMD,2027-02-02,estimate,,last release 2026-08-04,estimate,2026-12-06T13:50:12+00:00,58
+CAT,2027-02-03,estimate,,last release 2026-08-04,estimate,2026-12-06T13:50:12+00:00,59
+LLY,2027-02-03,estimate,,last release 2026-08-05,estimate,2026-12-06T13:50:12+00:00,59
+CSCO,2027-02-10,estimate,,last release 2026-08-12,estimate,2026-12-06T13:50:12+00:00,66
+AMAT,2027-02-11,estimate,,last release 2026-08-13,estimate,2026-12-06T13:50:12+00:00,67
+BRK-B,2027-02-14,estimate,,last release 2026-08-11,estimate,2026-12-06T13:50:12+00:00,70
+WMT,2027-02-18,estimate,,last release 2026-08-20,estimate,2026-12-06T13:50:12+00:00,74
+CRM,2027-02-24,estimate,,last release 2026-08-26,estimate,2026-12-06T13:50:12+00:00,80
+NVDA,2027-02-24,estimate,,last release 2026-08-26,estimate,2026-12-06T13:50:12+00:00,80

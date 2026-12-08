@@ -27,6 +27,7 @@ projections** for 10 large stocks, checked against what actually happened.
 - [Results](#results)
 - [Earnings event study](#earnings-event-study)
 - [Price projections (1, 5 and 10 years)](#price-projections-1-5-and-10-years)
+- [Market listener: upcoming earnings and news](#market-listener-upcoming-earnings-and-news)
 - [Project structure](#project-structure)
 - [Caveats](#caveats)
 
@@ -43,6 +44,7 @@ projections** for 10 large stocks, checked against what actually happened.
 | 5. Earnings event study | `earnings_event_study.py` | clean prices + earnings dates | `results/earnings_event_study/` |
 | 6. Earnings screens by quarter | `earnings_quarter_analysis.py` | clean prices + earnings dates | `results/earnings_event_study/quarter_*.csv` |
 | 7. Price projections | `price_projection.py` | `data/clean_daily.parquet` | `results/price_projection/` |
+| 8. Market listener | `market_listener.py` | `results/top30_symbols.csv` + live web sources | `data/market_listener.db`, `results/market_listener/` |
 
 **Cleaning rules** (`clean_data.py`): returns use **Adj Close** (split- and dividend-adjusted),
 prices of 0 are treated as missing, a suspicious ticker (CICC) is removed, and only data
@@ -309,6 +311,63 @@ history, the current price, and the projected median and ranges for each stock.
 
 ---
 
+## Market listener: upcoming earnings and news
+
+`market_listener.py` watches a list of stocks for **upcoming earnings dates** and **new
+market news**, using free sources only. It needs only `requests`, which the project
+already uses.
+
+**Watchlist:** [results/top30_symbols.csv](results/top30_symbols.csv) holds the 30 most-traded
+stocks in the data, ranked by average daily dollar volume (close × volume) over the last
+year (2025-09 to 2026-08-31): NVDA TSLA MU MSFT AAPL AMD AMZN META GOOGL AVGO INTC PLTR
+ORCL NFLX LLY AMAT JPM UNH WMT LRCX CRM XOM V QCOM BRK-B COST NOW CAT CSCO BAC.
+Use `--tickers` to watch other stocks.
+
+| Source | What it gives | Key needed |
+|---|---|---|
+| Nasdaq earnings calendar | report date, before open / after close, EPS consensus | none |
+| Finnhub | earnings calendar and company news | free key in `FINNHUB_API_KEY` |
+| Estimate from SEC history | last 8-K Item 2.02 release + the stock's usual gap between releases, for stocks no calendar lists yet | none |
+| Yahoo Finance RSS | headlines for each stock | none |
+| SEC EDGAR | new 8-K, 10-Q and 10-K filings; an 8-K with Item 2.02 is flagged as the official earnings release | `SEC_USER_AGENT` (name and email) |
+
+Sources without a key are skipped, and a source that fails is reported and skipped, so
+the others keep running. The Nasdaq and Yahoo endpoints are unofficial and can change
+without notice.
+
+Run one pass:
+
+```bash
+python market_listener.py --once
+```
+
+Keep it running. News is checked every 5 minutes and the earnings calendar every 12 hours.
+Stop it with Ctrl+C. `--quiet-first` stores the existing headlines without printing them,
+so only new items are shown:
+
+```bash
+python market_listener.py --quiet-first
+```
+
+Turn on the optional sources first (PowerShell):
+
+```powershell
+$env:SEC_USER_AGENT = "Your Name you@example.com"; $env:FINNHUB_API_KEY = "your_key"
+```
+
+Each headline is stored once in `data/market_listener.db` (SQLite, not in git), and every
+pass writes two snapshots:
+
+- `results/market_listener/upcoming_earnings.csv`: the next report date for each stock,
+  with `days_until` and its source.
+- `results/market_listener/latest_news.csv`: headlines and filings from the last 14 days.
+
+Dates from `nasdaq` and `finnhub` are announced. Dates from `estimate` are a guess (they
+are usually within a few days). Companies confirm their dates about 2 to 4 weeks ahead,
+so estimated dates are replaced by announced ones as the date gets closer.
+
+---
+
 ## Project structure
 
 ```
@@ -320,6 +379,7 @@ history, the current price, and the projected median and ranges for each stock.
 ├── earnings_event_study.py      # Event study around earnings releases
 ├── earnings_quarter_analysis.py # Earnings beat rates by quarter
 ├── price_projection.py          # 1-, 5- and 10-year price projections and their check
+├── market_listener.py           # upcoming earnings dates and live news for a watchlist
 ├── data/
 │   ├── earnings_dates.parquet       # one row per earnings release (included)
 │   ├── earnings_features.parquet    # ranked earnings features (included)
@@ -333,7 +393,9 @@ history, the current price, and the projected median and ranges for each stock.
     ├── leak_demo_shuffled_kfold.csv
     ├── baseline_price_only/     # the same backtest with the 12 price features only
     ├── earnings_event_study/    # event study, screens, quarter analysis, FINDINGS.md
-    └── price_projection/        # projections (CSV), charts, past-forecast check, PROJECTIONS.md
+    ├── price_projection/        # projections (CSV), charts, past-forecast check, PROJECTIONS.md
+    ├── top30_symbols.csv        # watchlist: 30 most-traded stocks by dollar volume
+    └── market_listener/         # upcoming_earnings.csv, latest_news.csv (rewritten each pass)
 ```
 
 Load a saved model with `joblib.load("models/random_forest.joblib")`. It was trained on

@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+# Market listener database, rebuilt by `python market_listener.py`
+data/market_listener.db
