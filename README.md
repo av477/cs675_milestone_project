@@ -13,7 +13,7 @@ projections** for 10 large stocks, checked against what actually happened.
 **Dataset:** [S&P 500 US Stock Market Data 2026](https://www.kaggle.com/datasets/parsalatifi/s-and-p-500-us-stock-market-data) (Kaggle, parsalatifi)
 
 **Part of the group project:** this repository is linked as the git submodule
-`cs675_milestone_project/` in [ap3478/CS675-Project](https://github.com/ap3478/CS675-Project).
+`cs675_milestone_project/` in [ikoutis-course-projects/CS675-Project-Group3](https://github.com/ikoutis-course-projects/CS675-Project-Group3).
 
 ---
 
