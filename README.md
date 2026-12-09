@@ -45,6 +45,7 @@ projections** for 10 large stocks, checked against what actually happened.
 | 6. Earnings screens by quarter | `earnings_quarter_analysis.py` | clean prices + earnings dates | `results/earnings_event_study/quarter_*.csv` |
 | 7. Price projections | `price_projection.py` | `data/clean_daily.parquet` | `results/price_projection/` |
 | 8. Market listener | `market_listener.py` | `results/top30_symbols.csv` + live web sources | `data/market_listener.db`, `results/market_listener/` |
+| 9. Top performers | `top_performers.py` | `data/clean_daily.parquet` | `results/top_performers/` |
 
 **Cleaning rules** (`clean_data.py`): returns use **Adj Close** (split- and dividend-adjusted),
 prices of 0 are treated as missing, a suspicious ticker (CICC) is removed, and only data
@@ -380,6 +381,7 @@ so estimated dates are replaced by announced ones as the date gets closer.
 ├── earnings_quarter_analysis.py # Earnings beat rates by quarter
 ├── price_projection.py          # 1-, 5- and 10-year price projections and their check
 ├── market_listener.py           # upcoming earnings dates and live news for a watchlist
+├── top_performers.py            # top 30 stocks by 10-year growth, with each year's return
 ├── data/
 │   ├── earnings_dates.parquet       # one row per earnings release (included)
 │   ├── earnings_features.parquet    # ranked earnings features (included)
@@ -395,7 +397,8 @@ so estimated dates are replaced by announced ones as the date gets closer.
     ├── earnings_event_study/    # event study, screens, quarter analysis, FINDINGS.md
     ├── price_projection/        # projections (CSV), charts, past-forecast check, PROJECTIONS.md
     ├── top30_symbols.csv        # watchlist: 30 most-traded stocks by dollar volume
-    └── market_listener/         # upcoming_earnings.csv, latest_news.csv (rewritten each pass)
+    ├── market_listener/         # upcoming_earnings.csv, latest_news.csv (rewritten each pass)
+    └── top_performers/          # top30_last10y.csv and .png: 10-year growth and yearly returns
 ```
 
 Load a saved model with `joblib.load("models/random_forest.joblib")`. It was trained on
