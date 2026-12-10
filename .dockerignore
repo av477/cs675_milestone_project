@@ -1,0 +1,14 @@
+# keep the image small: the app needs only results/, data/earnings_dates.parquet,
+# market_listener.py and webapp/
+.git
+.venv
+__pycache__/
+*.pyc
+models/
+data/master_stock_data.csv
+data/clean_daily.parquet
+data/features.parquet
+data/earnings_features.parquet
+data/edgar_cache/
+data/market_listener.db
+data/.complete/

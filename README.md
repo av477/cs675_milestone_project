@@ -28,6 +28,7 @@ projections** for 10 large stocks, checked against what actually happened.
 - [Earnings event study](#earnings-event-study)
 - [Price projections (1, 5 and 10 years)](#price-projections-1-5-and-10-years)
 - [Market listener: upcoming earnings and news](#market-listener-upcoming-earnings-and-news)
+- [Web app (FastAPI + Docker)](#web-app-fastapi--docker)
 - [Project structure](#project-structure)
 - [Caveats](#caveats)
 
@@ -369,6 +370,97 @@ so estimated dates are replaced by announced ones as the date gets closer.
 
 ---
 
+## Web app (FastAPI + Docker)
+
+`webapp/` is a FastAPI site that shows every result in this repository and, for every
+stock the project analyzed (88), the **next earnings date with the chance of beating the
+market** on that day.
+
+| Page | What it shows |
+|---|---|
+| `/` | Overview cards, earnings in the next 45 days, latest news |
+| `/upcoming` | Next earnings date for all 88 analyzed stocks, filterable by group (watchlist, top performers, worst on earnings …) |
+| `/stock/{ticker}` | Next earnings, chance to beat, per-quarter record, yearly returns, projections, news |
+| `/backtest`, `/earnings`, `/worst`, `/probability`, `/top-performers`, `/projections` | The tables and charts from `results/` |
+| `/news`, `/doc/findings` | Headlines and filings; FINDINGS.md, PROJECTIONS.md and REPORT.md rendered |
+| `/docs` | JSON API: `/api/upcoming`, `/api/stock/{ticker}`, `/api/news`, `/api/results/{name}`, `/api/status`, `POST /api/refresh` |
+
+**Chance to beat the market:** the probability that the stock's day-0 return beats the
+average stock's (`webapp/probability.py`). It's a two-level empirical-Bayes estimate from
+9,529 releases (2016–2026). Each stock's beat rate is shrunk toward the market-wide 50.9%,
+then its rate in the quarter of the coming release is shrunk toward the stock's own estimate.
+Stocks really differ by only about ±2.5 points, so every estimate lands between 48.6% and
+53.5%. The page also shows the past beat rate, the evidence and the typical size of the
+move, which is much more predictable than its direction. This is the price reaction; there
+is no analyst EPS data.
+
+**Data refresh:** a background thread runs `market_listener.py` for all analyzed stocks.
+It refreshes the earnings calendar every 12 hours and the news every 30 minutes, and the
+**Refresh data** button refreshes on demand. Dates come from Nasdaq when announced;
+otherwise they are estimated from the stock's past release dates.
+
+Run locally (Python 3.12+):
+
+```bash
+python -m venv .venv
+```
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+```bash
+python -m pip install -r requirements-web.txt
+```
+
+```bash
+uvicorn webapp.main:app --reload
+```
+
+Then open http://localhost:8000.
+
+Run with Docker. The image holds only `results/`, `data/earnings_dates.parquet`,
+`market_listener.py` and `webapp/`, about 8 MB of project files. The listener database
+lives on the `state` volume:
+
+```bash
+docker compose up --build
+```
+
+Without Compose:
+
+```bash
+docker build -t cs675-web .
+```
+
+```bash
+docker run -p 8000:8000 -v cs675-state:/app/state cs675-web
+```
+
+**Settings** (environment variables, all optional):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SEC_USER_AGENT` | off | `"Your Name you@example.com"`: adds SEC filings and flags official earnings releases |
+| `FINNHUB_API_KEY` | off | adds Finnhub's calendar and news |
+| `CALENDAR_HOURS` / `NEWS_MINUTES` | 12 / 30 | refresh intervals |
+| `DAYS_AHEAD` | 120 | how far ahead to look for earnings dates |
+| `AUTO_REFRESH` | 1 | set to 0 to refresh only through the button or the API |
+| `PORT` | 8000 | port to listen on (cloud hosts set this) |
+
+**Build fails with `CERTIFICATE_VERIFY_FAILED`?** Antivirus or a company proxy that inspects
+HTTPS (Norton, Avast, Zscaler and others) re-signs traffic with its own root certificate,
+which the container doesn't know. Export that root as a `.crt` file into `certs/` (steps in
+`certs/README.txt`) and build again. The image trusts every `certs/*.crt`, for pip and for the
+app's own requests. Those files are git-ignored.
+
+**Cloud hosting:** the same Dockerfile works on any host that builds from a Dockerfile and
+sets `PORT`, such as Render, Railway, Fly.io, Google Cloud Run or Azure Container Apps. Point
+it at this repository. Add a persistent disk mounted at `/app/state` to keep the news
+history; without one, the app rebuilds the calendar and news within a minute of starting.
+
+---
+
 ## Project structure
 
 ```
@@ -382,6 +474,8 @@ so estimated dates are replaced by announced ones as the date gets closer.
 ├── price_projection.py          # 1-, 5- and 10-year price projections and their check
 ├── market_listener.py           # upcoming earnings dates and live news for a watchlist
 ├── top_performers.py            # top 30 stocks by 10-year growth, with each year's return
+├── webapp/                      # FastAPI site: results, upcoming earnings + beat chances, news
+├── Dockerfile, docker-compose.yml, requirements-web.txt   # web app deployment
 ├── data/
 │   ├── earnings_dates.parquet       # one row per earnings release (included)
 │   ├── earnings_features.parquet    # ranked earnings features (included)
