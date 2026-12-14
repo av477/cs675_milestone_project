@@ -25,8 +25,8 @@ snapshots are written each cycle:
   results/market_listener/latest_news.csv
 
 Run once:      python market_listener.py --once
-Keep running:  python market_listener.py              (news every 5 min, calendar every 12 h)
-Options:       --tickers AAPL MSFT  --interval 300  --calendar-hours 12  --days-ahead 90
+Keep running:  python market_listener.py              (news every 5 min, calendar every 8 h)
+Options:       --tickers AAPL MSFT  --interval 300  --calendar-hours 8  --days-ahead 90
 """
 import argparse
 import hashlib
@@ -408,7 +408,7 @@ if __name__ == "__main__":
     p.add_argument("--tickers", nargs="+", help="watch these instead of results/top30_symbols.csv")
     p.add_argument("--once", action="store_true", help="one pass, then exit")
     p.add_argument("--interval", type=int, default=300, help="seconds between news passes")
-    p.add_argument("--calendar-hours", type=float, default=12,
+    p.add_argument("--calendar-hours", type=float, default=8,
                    help="hours between earnings-calendar refreshes")
     p.add_argument("--days-ahead", type=int, default=90, help="how far ahead to look for earnings")
     p.add_argument("--user-agent", help='SEC contact, e.g. "Jane Doe jane@example.com"')

@@ -9,6 +9,7 @@ import os
 import sqlite3
 import sys
 import threading
+from contextlib import closing
 import time
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -24,7 +25,7 @@ import market_listener as ml  # noqa: E402
 ml.DB = LISTENER_DB          # write where the app reads (a volume in Docker)
 log = logging.getLogger("refresh")
 
-CALENDAR_HOURS = float(os.environ.get("CALENDAR_HOURS", 12))
+CALENDAR_HOURS = float(os.environ.get("CALENDAR_HOURS", 8))
 NEWS_MINUTES = float(os.environ.get("NEWS_MINUTES", 30))
 DAYS_AHEAD = int(os.environ.get("DAYS_AHEAD", 120))
 AUTO_REFRESH = os.environ.get("AUTO_REFRESH", "1") == "1"
@@ -37,7 +38,7 @@ def _last(table, col):
     if not LISTENER_DB.exists():
         return None
     try:
-        with sqlite3.connect(LISTENER_DB) as con:
+        with closing(sqlite3.connect(LISTENER_DB)) as con:
             v = con.execute(f"SELECT MAX({col}) FROM {table}").fetchone()[0]
         return pd.Timestamp(v) if v else None
     except sqlite3.Error:
@@ -57,6 +58,7 @@ def run(tickers, calendar=True, news=True):
     if not _lock.acquire(blocking=False):
         return False
     status["running"] = True
+    con = None
     try:
         args = SimpleNamespace(days_ahead=DAYS_AHEAD, finnhub_key=os.environ.get("FINNHUB_API_KEY"),
                                quiet_first=True, first_pass=True)
@@ -78,12 +80,13 @@ def run(tickers, calendar=True, news=True):
             status["message"] = "scanning the earnings calendar"
             ml.refresh_calendar(con, session, tickers, args, releases)
             status["last_calendar"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        con.close()
         status["message"] = "idle"
     except Exception as e:  # noqa: BLE001
         status["message"] = f"last refresh failed: {e}"
         log.exception("refresh failed")
     finally:
+        if con is not None:
+            con.close()
         status["running"] = False
         _lock.release()
     return True
