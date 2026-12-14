@@ -3,6 +3,7 @@
 Run locally:  uvicorn webapp.main:app --reload        (from the project folder)
 Docker:       docker compose up --build                 (see Dockerfile)
 """
+import html
 import logging
 import re
 from contextlib import asynccontextmanager
@@ -395,7 +396,7 @@ def news_page(request: Request, ticker: str = ""):
     n = data.news(ticker.upper() or None, 300)
     sections = [{"title": f"{len(n)} latest items" + (f" for {ticker.upper()}" if ticker else ""),
                  "html": '<form class="filter" method="get"><input name="ticker" placeholder="Ticker" '
-                         f'value="{ticker}"><button>Filter</button></form>'
+                         f'value="{html.escape(ticker)}"><button>Filter</button></form>'
                          + table(n, {"published": "text", "ticker": "text", "source": "text",
                                      "kind": "text", "title": "text", "url": "text"},
                                  ticker_col="ticker")}]

@@ -1,6 +1,7 @@
 """Loads the project's result files and the listener database for the web pages."""
 import html
 import sqlite3
+from contextlib import closing
 from datetime import date
 from functools import lru_cache
 
@@ -55,7 +56,7 @@ def _query(sql, params=()):
     if not LISTENER_DB.exists():
         return pd.DataFrame()
     try:
-        with sqlite3.connect(LISTENER_DB) as con:
+        with closing(sqlite3.connect(LISTENER_DB)) as con:
             return pd.read_sql(sql, con, params=params)
     except (sqlite3.Error, pd.errors.DatabaseError):
         return pd.DataFrame()

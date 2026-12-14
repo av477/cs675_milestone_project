@@ -1,0 +1,4 @@
+# Tests for the web app: pip install -r requirements-web.txt -r requirements-dev.txt
+-r requirements-web.txt
+pytest>=8
+httpx>=0.27

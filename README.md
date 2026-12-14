@@ -344,7 +344,7 @@ Run one pass:
 python market_listener.py --once
 ```
 
-Keep it running. News is checked every 5 minutes and the earnings calendar every 12 hours.
+Keep it running. News is checked every 5 minutes and the earnings calendar every 8 hours.
 Stop it with Ctrl+C. `--quiet-first` stores the existing headlines without printing them,
 so only new items are shown:
 
@@ -375,7 +375,8 @@ so estimated dates are replaced by announced ones as the date gets closer.
 
 `webapp/` is a FastAPI site that shows every result in this repository and, for every
 stock the project analyzed (88), the **next earnings date with the chance of beating the
-market** on that day.
+market** on that day. Full documentation of the app (pages, API, model, settings, code
+layout, tests, Docker Hub publishing, hosting) is in [webapp/README.md](webapp/README.md).
 
 | Page | What it shows |
 |---|---|
@@ -396,7 +397,7 @@ move, which is much more predictable than its direction. This is the price react
 is no analyst EPS data.
 
 **Data refresh:** a background thread runs `market_listener.py` for all analyzed stocks.
-It refreshes the earnings calendar every 12 hours and the news every 30 minutes, and the
+It refreshes the earnings calendar every 8 hours and the news every 30 minutes, and the
 **Refresh data** button refreshes on demand. Dates come from Nasdaq when announced;
 otherwise they are estimated from the stock's past release dates.
 
@@ -444,7 +445,7 @@ docker run -p 8000:8000 -v cs675-state:/app/state cs675-web
 |---|---|---|
 | `SEC_USER_AGENT` | off | `"Your Name you@example.com"`: adds SEC filings and flags official earnings releases |
 | `FINNHUB_API_KEY` | off | adds Finnhub's calendar and news |
-| `CALENDAR_HOURS` / `NEWS_MINUTES` | 12 / 30 | refresh intervals |
+| `CALENDAR_HOURS` / `NEWS_MINUTES` | 8 / 30 | refresh intervals |
 | `DAYS_AHEAD` | 120 | how far ahead to look for earnings dates |
 | `AUTO_REFRESH` | 1 | set to 0 to refresh only through the button or the API |
 | `PORT` | 8000 | port to listen on (cloud hosts set this) |
@@ -459,6 +460,23 @@ app's own requests. Those files are git-ignored.
 sets `PORT`, such as Render, Railway, Fly.io, Google Cloud Run or Azure Container Apps. Point
 it at this repository. Add a persistent disk mounted at `/app/state` to keep the news
 history; without one, the app rebuilds the calendar and news within a minute of starting.
+
+**Tests:** `tests/` covers the web app: the probability model, table formatting, every page
+and API endpoint, escaping of user input and the refresh logic, with no network access.
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+```bash
+python -m pytest
+```
+
+**Docker Hub:** `.github/workflows/docker-publish.yml` runs the tests, builds and smoke-tests
+the image, then pushes it to `docker.io/<DOCKERHUB_USERNAME>/cs675-web` on pushes to `main`
+and `Fast-Api-Web`, version tags and manual runs (never on pull requests). It needs the
+repository variable `DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN` (a Docker Hub access
+token); setup steps are in [webapp/README.md](webapp/README.md#docker-and-docker-hub).
 
 ---
 
@@ -478,6 +496,8 @@ history; without one, the app rebuilds the calendar and news within a minute of 
 ├── direction_forecast.py       # 5- and 10-day market direction vs always-up, overlap checks
 ├── webapp/                      # FastAPI site: results, upcoming earnings + beat chances, news
 ├── Dockerfile, docker-compose.yml, requirements-web.txt   # web app deployment
+├── tests/, requirements-dev.txt, pytest.ini                # web app tests (pytest)
+├── .github/workflows/docker-publish.yml                    # test, build, push to Docker Hub
 ├── data/
 │   ├── earnings_dates.parquet       # one row per earnings release (included)
 │   ├── earnings_features.parquet    # ranked earnings features (included)
