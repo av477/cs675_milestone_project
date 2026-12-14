@@ -13,3 +13,5 @@ __pycache__/
 .ipynb_checkpoints/
 # Market listener database, rebuilt by `python market_listener.py`
 data/market_listener.db
+# Machine-specific root certificates for the Docker build (see certs/README.txt)
+certs/*.crt

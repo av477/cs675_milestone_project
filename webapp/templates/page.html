@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · CS675 S&amp;P 500</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><a href="/">CS675 · S&amp;P 500</a></div>
+  <nav>
+    {% for href, label in nav %}
+    <a href="{{ href }}" class="{{ 'on' if path == href else '' }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="tools">
+    <form class="jump" onsubmit="location.href='/stock/'+this.t.value.trim().toUpperCase();return false;">
+      <input name="t" placeholder="Ticker…" aria-label="Go to a ticker">
+    </form>
+    <button id="refresh" title="Fetch the earnings calendar and news now"
+            {{ 'disabled' if status.running else '' }}>{{ 'Refreshing…' if status.running else 'Refresh data' }}</button>
+  </div>
+</header>
+<main class="{{ 'wide' if wide else '' }}">
+  <h1>{{ title }}</h1>
+  {% if intro %}<p class="intro">{{ intro | safe }}</p>{% endif %}
+  {% for s in sections %}
+  <section>
+    {% if s.title %}<h2>{{ s.title }}</h2>{% endif %}
+    {{ s.html | safe }}
+  </section>
+  {% endfor %}
+</main>
+<footer>
+  CS675 milestone project · data: Kaggle S&amp;P 500 (to 2026-08-31), SEC EDGAR, Nasdaq calendar, Yahoo Finance RSS ·
+  statistics for coursework, not investment advice · <a href="/docs">API docs</a>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# docker compose up --build   ->   http://localhost:8000
+services:
+  web:
+    build: .
+    image: cs675-web
+    ports:
+      - "8000:8000"
+    environment:
+      # optional: turn on SEC filings and Finnhub (see README, "Web app")
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      CALENDAR_HOURS: "12"     # refresh the earnings calendar every 12 hours
+      NEWS_MINUTES: "30"       # and the news every 30 minutes
+    volumes:
+      - state:/app/state       # listener database (earnings calendar + news)
+    restart: unless-stopped
+
+volumes:
+  state:
