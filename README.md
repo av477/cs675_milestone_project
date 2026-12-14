@@ -47,6 +47,7 @@ projections** for 10 large stocks, checked against what actually happened.
 | 7. Price projections | `price_projection.py` | `data/clean_daily.parquet` | `results/price_projection/` |
 | 8. Market listener | `market_listener.py` | `results/top30_symbols.csv` + live web sources | `data/market_listener.db`, `results/market_listener/` |
 | 9. Top performers | `top_performers.py` | `data/clean_daily.parquet` | `results/top_performers/` |
+| 10. Market direction | `direction_forecast.py` | `data/clean_daily.parquet` | `results/direction_forecast/` |
 
 **Cleaning rules** (`clean_data.py`): returns use **Adj Close** (split- and dividend-adjusted),
 prices of 0 are treated as missing, a suspicious ticker (CICC) is removed, and only data
@@ -474,6 +475,7 @@ history; without one, the app rebuilds the calendar and news within a minute of 
 ├── price_projection.py          # 1-, 5- and 10-year price projections and their check
 ├── market_listener.py           # upcoming earnings dates and live news for a watchlist
 ├── top_performers.py            # top 30 stocks by 10-year growth, with each year's return
+├── direction_forecast.py       # 5- and 10-day market direction vs always-up, overlap checks
 ├── webapp/                      # FastAPI site: results, upcoming earnings + beat chances, news
 ├── Dockerfile, docker-compose.yml, requirements-web.txt   # web app deployment
 ├── data/
