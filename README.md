@@ -474,8 +474,8 @@ python -m pytest
 
 **Docker Hub:** `.github/workflows/docker-publish.yml` runs the tests, builds and smoke-tests
 the image, then pushes it to `docker.io/<DOCKERHUB_USERNAME>/cs675-web` on pushes to `main`
-and `Fast-Api-Web`, version tags and manual runs (never on pull requests). It needs the
-repository variable `DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN` (a Docker Hub access
+and `Fast-Api-Web`, version tags and manual runs (never on pull requests). It needs
+`DOCKERHUB_USERNAME` (repository variable or secret) and the secret `DOCKERHUB_TOKEN` (a Docker Hub access
 token); setup steps are in [webapp/README.md](webapp/README.md#docker-and-docker-hub).
 
 ---

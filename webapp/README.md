@@ -187,8 +187,10 @@ One-time setup:
 1. On Docker Hub: **Account settings → Personal access tokens → Generate new token**, with
    Read & Write access.
 2. On GitHub, in the repository: **Settings → Secrets and variables → Actions**.
-   - **Variables** tab: add `DOCKERHUB_USERNAME` = your Docker Hub user name.
-   - **Secrets** tab: add `DOCKERHUB_TOKEN` = the token from step 1.
+   - `DOCKERHUB_USERNAME` = your Docker Hub user name, on the **Variables** or **Secrets** tab.
+   - `DOCKERHUB_TOKEN` = the token from step 1, on the **Secrets** tab.
+   - Use **Repository** secrets/variables, not **Environment** ones: the workflow names no
+     environment, so it can't see environment secrets.
 3. Push to `Fast-Api-Web` or `main`, or run the workflow from the **Actions** tab.
 
 Run the published image anywhere:
