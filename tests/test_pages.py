@@ -1,9 +1,12 @@
 """HTML pages, static files and security of user input (webapp/main.py)."""
 import pytest
 
-from webapp.main import DOCS, NAV
+import re
 
-PAGES = [href for href, _ in NAV] + ["/doc/projections", "/doc/report", "/stock/AAPL"]
+from webapp.main import DOCS, NAV, theme_for
+
+PAGES = [href for href, _, _ in NAV] + ["/doc/projections", "/doc/report", "/doc/volatility-guide",
+                                        "/stock/AAPL"]
 
 
 @pytest.mark.parametrize("path", PAGES)
@@ -21,7 +24,50 @@ def test_page_renders_with_listener_data(client, seeded_db, path):
 
 
 def test_current_page_is_highlighted_in_nav(client):
-    assert '<a href="/backtest" class="on">' in client.get("/backtest").text
+    t = client.get("/backtest").text
+    assert '<a href="/backtest" class="theme-backtest on">' in t
+    assert '<a href="/news" class="theme-news">' in t
+
+
+def test_every_tab_has_its_own_color(client):
+    css = client.get("/static/style.css").text
+    themes = [theme for _, _, theme in NAV]
+    assert len(set(themes)) == len(themes)
+    light = css.split("@media (prefers-color-scheme: dark) {\n  .theme-")[0]
+    colors = {n: c for n, c in re.findall(r"\.theme-([\w-]+)\s*\{ --tab: (#\w{6}); \}", light)}
+    assert set(themes) <= set(colors)
+    assert len({colors[t] for t in themes}) == len(themes)          # all different
+    for t in themes:                                                  # light and dark value
+        assert len(re.findall(rf"\.theme-{t}\s*\{{", css)) == 2
+
+
+@pytest.mark.parametrize("path, theme", [
+    ("/", "overview"), ("/volatility", "volatility"), ("/stock/AAPL", "overview"),
+    ("/doc/report", "backtest"), ("/doc/volatility-guide", "volatility"),
+    ("/doc/findings", "findings"), ("/unknown", "overview")])
+def test_page_theme(client, path, theme):
+    assert theme_for(path) == theme
+    if path != "/unknown":
+        assert f'<body class="theme-{theme}">' in client.get(path).text
+
+
+def test_volatility_page(client):
+    t = client.get("/volatility").text
+    assert "Reconstruction error and next week" in t
+    assert "Typical error, baseline" in t and "0.347" in t
+    assert "Next week&#39;s volatility by score group" in t or "Next week's volatility by score group" in t
+    assert "/files/reconstruction_volatility/score_groups.png" in t
+    for heading in ("Does it hold across market periods?", "By year", "By volatility regime",
+                    "Other reconstruction models", "Regression coefficients"):
+        assert heading in t
+    assert 'href="/doc/volatility-guide"' in t and 'href="/doc/volatility-findings"' in t
+
+
+def test_volatility_guide_links_are_rewritten(client):
+    t = client.get("/doc/volatility-guide").text
+    assert 'href="/doc/volatility-findings"' in t                    # FINDINGS.md
+    assert 'href="/files/reconstruction_volatility/score_groups.png"' in t
+    assert "../../reconstruction_volatility.py" not in t             # outside results: text only
 
 
 def test_overview_cards(client, seeded_db):

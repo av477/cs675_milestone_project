@@ -57,10 +57,12 @@ docker compose up --build
 | `/probability` | How likely the worst stock-quarters are to lag again |
 | `/top-performers` | Top 30 stocks by 10-year growth, with each year's return |
 | `/projections` | 1-, 5- and 10-year price projections and how well past forecasts did |
+| `/volatility` | Volatility study: does today's autoencoder reconstruction error help forecast next week's market volatility? Answer cards, score-group chart, tests by year, regime and model |
 | `/news` | Latest headlines and filings (`?ticker=` to filter) |
-| `/doc/findings`, `/doc/projections`, `/doc/report` | The project's markdown write-ups |
+| `/doc/findings`, `/doc/projections`, `/doc/report`, `/doc/volatility-findings`, `/doc/volatility-guide` | The project's markdown write-ups (links between them work in the app) |
 | `/docs` | Interactive API documentation |
 
+Each tab has its own color, which the page's titles, section edges and cards share.
 Every table sorts when you click a column header. The **Refresh data** button fetches the
 calendar and news at once.
 

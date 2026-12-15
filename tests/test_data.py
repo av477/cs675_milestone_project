@@ -19,6 +19,10 @@ from conftest import TODAY, day
     (0.0, "spct", "+0.0%", ""),
     (-3.2, "spct100", "-3.2%", "neg"),
     (147.0, "x", "147.0×", ""),
+    (0.0034704, "pct3", "0.347%", ""),       # small volatilities
+    (-0.3157, "sgain", "-0.32%", "neg"),     # forecast gains, already in %
+    (1.7229, "sgain", "+1.72%", "pos"),
+    (-0.0021, "sgain", "0.00%", ""),         # never "-0.00%"
     (10.0, "num", "10", ""),                # integers without decimals
     (12345.678, "num", "12,346", ""),
     (0.04712, "num", "0.0471", ""),

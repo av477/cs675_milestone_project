@@ -35,7 +35,8 @@ Design question: is the score just recent volatility in disguise? The script rep
     autoencoder.
 
 Outputs: results/reconstruction_volatility/  summary.csv, by_year.csv, by_regime.csv,
-         coefficients.csv, robustness.csv, scores.csv, score_groups.png, FINDINGS.md
+         coefficients.csv, robustness.csv, refit_by_year.csv, offsets.csv, groups.csv,
+         groups_by_volatility.csv, scores.csv, score_groups.png, FINDINGS.md
 Run:     python reconstruction_volatility.py
 """
 from pathlib import Path
@@ -481,6 +482,8 @@ def main():
     rob.to_csv(OUT / "robustness.csv", index=False)
     ref.to_csv(OUT / "refit_by_year.csv", index=False)
     off.to_csv(OUT / "offsets.csv", index=False)
+    groups.to_csv(OUT / "groups.csv", index=False)
+    strat.to_csv(OUT / "groups_by_volatility.csv")
     df[["score", "sd5", "sd20", "target"]].to_csv(OUT / "scores.csv")
     write_findings({"summary": summary, "coef": coef, "by_year": yr, "by_regime": reg,
                     "robust": rob, "refit": ref, "groups": groups, "strat": strat, "off": off,

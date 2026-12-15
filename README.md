@@ -385,8 +385,8 @@ layout, tests, Docker Hub publishing, hosting) is in [webapp/README.md](webapp/R
 | `/` | Overview cards, earnings in the next 45 days, latest news |
 | `/upcoming` | Next earnings date for all 88 analyzed stocks, filterable by group (watchlist, top performers, worst on earnings …) |
 | `/stock/{ticker}` | Next earnings, chance to beat, per-quarter record, yearly returns, projections, news |
-| `/backtest`, `/earnings`, `/worst`, `/probability`, `/top-performers`, `/projections` | The tables and charts from `results/` |
-| `/news`, `/doc/findings` | Headlines and filings; FINDINGS.md, PROJECTIONS.md and REPORT.md rendered |
+| `/backtest`, `/earnings`, `/worst`, `/probability`, `/top-performers`, `/projections`, `/volatility` | The tables and charts from `results/` |
+| `/news`, `/doc/findings` | Headlines and filings; FINDINGS.md, PROJECTIONS.md, REPORT.md and the volatility study's findings and guide rendered |
 | `/docs` | JSON API: `/api/upcoming`, `/api/stock/{ticker}`, `/api/news`, `/api/results/{name}`, `/api/status`, `POST /api/refresh` |
 
 **Chance to beat the market:** the probability that the stock's day-0 return beats the

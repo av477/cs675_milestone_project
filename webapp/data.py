@@ -113,6 +113,15 @@ def _fmt(v, kind):
     if v is None or (isinstance(v, float) and np.isnan(v)):
         return "", ""
     cls = ""
+    if kind in ("pct3", "sgain"):   # small volatilities (fraction) / forecast gains (already %)
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            return html.escape(str(v)), ""
+        if kind == "pct3":
+            return f"{x * 100:.3f}%", ""
+        x = round(x, 2) + 0.0   # -0.002 shows as 0.00%, not -0.00%
+        return (f"{x:+.2f}%" if x else "0.00%"), ("neg" if x < 0 else ("pos" if x > 0 else ""))
     if kind in ("pct", "pct100", "spct", "spct100", "num", "x"):
         try:
             x = float(v)
@@ -137,7 +146,8 @@ def _fmt(v, kind):
 def table(df, formats=None, labels=None, ticker_col="Ticker", max_rows=None, cls=""):
     """Render a DataFrame as a sortable HTML table.
 
-    formats: {column: pct (0-1) | pct100 (already %) | spct/spct100 (signed) | num | x | text}
+    formats: {column: pct (0-1) | pct100 (already %) | spct/spct100 (signed) | num | x | text
+              | pct3 (0-1, three decimals) | sgain (already %, signed, two decimals)}
     """
     if df is None or df.empty:
         return '<p class="muted">No data yet.</p>'
