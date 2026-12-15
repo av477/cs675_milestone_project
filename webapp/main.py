@@ -5,6 +5,7 @@ Docker:       docker compose up --build                 (see Dockerfile)
 """
 import html
 import logging
+import posixpath
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -25,15 +26,34 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=HERE / "templates")
 
+RV = "reconstruction_volatility"
 DOCS = {  # markdown reports that can be opened at /doc/<name>
     "findings": f"{EES}/FINDINGS.md",
     "projections": "price_projection/PROJECTIONS.md",
     "report": "REPORT.md",
+    "volatility-findings": f"{RV}/FINDINGS.md",
+    "volatility-guide": f"{RV}/STUDY_reconstruction_error_and_future_volatility.md",
 }
-NAV = [("/", "Overview"), ("/upcoming", "Upcoming earnings"), ("/backtest", "Model backtest"),
-       ("/earnings", "Earnings study"), ("/worst", "Worst on earnings"),
-       ("/probability", "Lag probability"), ("/top-performers", "Top performers"),
-       ("/projections", "Price projections"), ("/news", "News"), ("/doc/findings", "Findings")]
+# (path, label, theme): each tab has its own color (theme-* classes in style.css), which
+# also colors the titles, section edges and cards of its page
+NAV = [("/", "Overview", "overview"), ("/upcoming", "Upcoming earnings", "upcoming"),
+       ("/backtest", "Model backtest", "backtest"), ("/earnings", "Earnings study", "earnings"),
+       ("/worst", "Worst on earnings", "worst"), ("/probability", "Lag probability", "probability"),
+       ("/top-performers", "Top performers", "top"), ("/projections", "Price projections", "projections"),
+       ("/volatility", "Volatility study", "volatility"), ("/news", "News", "news"),
+       ("/doc/findings", "Findings", "findings")]
+DOC_THEME = {"report": "backtest", "projections": "projections", "findings": "findings",
+             "volatility-findings": "volatility", "volatility-guide": "volatility"}
+
+
+def theme_for(path):
+    """The color theme of the page at `path`: its tab's, or a related tab's."""
+    for href, _, theme in NAV:
+        if path == href:
+            return theme
+    if path.startswith("/doc/"):
+        return DOC_THEME.get(path[5:], "findings")
+    return "overview"   # stock pages and anything else
 
 
 @asynccontextmanager
@@ -50,7 +70,8 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 def page(request, title, sections, intro=None, wide=False):
     return templates.TemplateResponse(request, "page.html", {
         "title": title, "intro": intro, "sections": sections, "nav": NAV,
-        "path": request.url.path, "status": refresh.status, "wide": wide})
+        "path": request.url.path, "theme": theme_for(request.url.path),
+        "status": refresh.status, "wide": wide})
 
 
 def img(rel, alt):
@@ -391,6 +412,102 @@ def projections_page(request: Request):
                       'Full write-up</a>.')
 
 
+CMP_FMT = {"comparison": "text", "year": "num", "regime": "text", "offset": "num", "n": "num",
+           "mae_1": "pct3", "mae_2": "pct3", "gain_pct": "sgain", "t_hac": "num", "p_hac": "num"}
+CMP_LAB = {"comparison": "Comparison", "regime": "Regime", "offset": "Starting day", "n": "Test weeks", "mae_1": "Error without score", "mae_2": "Error with score",
+           "gain_pct": "Improvement", "t_hac": "t (HAC)", "p_hac": "p"}
+
+
+@app.get("/volatility", response_class=HTMLResponse)
+def volatility_page(request: Request):
+    s = csv(f"{RV}/summary.csv")
+    grp = csv(f"{RV}/groups.csv")
+    strat = csv(f"{RV}/groups_by_volatility.csv")
+    yr, ref = csv(f"{RV}/by_year.csv"), csv(f"{RV}/refit_by_year.csv")
+    reg, off = csv(f"{RV}/by_regime.csv"), csv(f"{RV}/offsets.csv")
+    rob, coef = csv(f"{RV}/robustness.csv"), csv(f"{RV}/coefficients.csv")
+    sections = []
+    if len(s):
+        m = s.iloc[0]
+        corr = rob.loc[rob.k == 8, "corr_score_sd5"].iloc[0] if len(rob) else float("nan")
+        won = f"{(yr.gain_pct > 0).sum()} of {len(yr)}" if len(yr) else "–"
+        cards = [
+            ("Typical error, baseline", f"{m.mae_1 * 100:.3f}%", "recent volatility only"),
+            ("Typical error, with score", f"{m.mae_2 * 100:.3f}%", "plus the low/high flags"),
+            ("Improvement", f"{m.gain_pct:+.2f}%", f"p = {m.p_hac:.2f}: not significant"
+             if m.p_hac >= 0.05 else f"p = {m.p_hac:.3f}"),
+            ("Years the score helped", won, "a real signal would help in most"),
+            ("Score vs recent volatility", f"{corr:+.2f}", "correlation: the score mirrors it"),
+        ]
+        sections.append({"title": "The answer", "html": (
+            '<div class="cards">' + "".join(
+                f'<div class="card"><div class="label">{a}</div><div class="value">{b}</div>'
+                f'<div class="muted">{c}</div></div>' for a, b, c in cards) + "</div>"
+            "<p><b>No.</b> Knowing how unusual today's pattern of stock returns was does not "
+            "improve the forecast of next week's market volatility once the last 5 and 20 days' "
+            "volatility are known. The score looks informative on its own only because it "
+            "reflects how volatile the market already is.</p>"
+            '<p><a href="/doc/volatility-guide">Plain-language guide</a> · '
+            '<a href="/doc/volatility-findings">Full findings</a></p>')})
+    sections.append({"title": "Next week's volatility by score group", "html": (
+        img(f"{RV}/score_groups.png", "Next-week volatility and baseline error by score group")
+        + table(grp, {"group": "text", "n": "num", "sd5": "pct3", "target": "pct3", "resid": "pct3"},
+                {"group": "Score group", "n": "Test weeks", "sd5": "Volatility, past 5 days",
+                 "target": "Volatility, next week", "resid": "Baseline's average error"},
+                ticker_col="-")
+        + '<p class="muted">Low-score days (broad moves that the common patterns explain well) '
+          "are followed by rougher weeks, but they are already rough. The baseline's average "
+          "error is close to zero in every group, so the score has little left to add.</p>")})
+    if len(strat):
+        strat = strat.rename(columns={strat.columns[0]: "tercile"})
+        sections.append({"title": "Same comparison at similar recent volatility", "html": table(
+            strat, {"tercile": "text", "low": "pct3", "middle": "pct3", "high": "pct3",
+                    "low_n": "num", "middle_n": "num", "high_n": "num"},
+            {"tercile": "Past-20-day volatility", "low": "Low score", "middle": "Middle",
+             "high": "High score", "low_n": "n low", "middle_n": "n middle", "high_n": "n high"},
+            ticker_col="-") + '<p class="muted">Average next-week volatility. Within each '
+                              "volatility level the score groups are much closer together.</p>"})
+    sections.append({"title": "Forecast comparison (535 test weeks, 2016–2026)",
+                     "html": table(s, CMP_FMT, CMP_LAB, ticker_col="-")
+                     + '<p class="muted">Error = mean absolute forecast error of next week\'s '
+                       "volatility. Improvement = how much the score reduces it (negative = "
+                       "worse).</p>"})
+    yr_both = yr[["year", "n", "gain_pct"]].merge(
+        ref[["year", "gain_pct"]].rename(columns={"gain_pct": "refit"}), on="year", how="left") \
+        if len(yr) and len(ref) else yr
+    if len(yr_both):
+        yr_both["year"] = yr_both.year.astype(int).astype(str)   # not "2016.0"
+    sections.append({"title": "Does it hold across market periods?", "html": (
+        "<h3>By year</h3>" + table(yr_both, {"year": "text", "n": "num", "gain_pct": "sgain",
+                                            "refit": "sgain"},
+                                   {"year": "Year", "n": "Test weeks",
+                                    "gain_pct": "Improvement (fit once)",
+                                    "refit": "Improvement (refit yearly)"}, ticker_col="-")
+        + "<h3>By volatility regime</h3>" + table(reg, CMP_FMT, CMP_LAB, ticker_col="-")
+        + "<h3>By starting day of the 5-day spacing</h3>" + table(off, CMP_FMT, CMP_LAB,
+                                                                  ticker_col="-"))})
+    if len(rob):
+        sections.append({"title": "Other reconstruction models", "html": table(rob, {
+            "reconstruction": "text", "k": "num", "corr_score_sd5": "num", "mae_1": "pct3",
+            "mae_2": "pct3", "gain_pct": "sgain", "p_hac": "num"},
+            {"reconstruction": "Model", "k": "Size", "corr_score_sd5": "Corr. with volatility",
+             **CMP_LAB}, ticker_col="-")})
+    if len(coef):
+        coef = coef.rename(columns={coef.columns[0]: "term"})
+        sections.append({"title": "Regression coefficients (fit on 2010–2015)", "html": table(
+            coef, {"term": "text", "base_coef": "num", "base_t": "num", "score_coef": "num",
+                   "score_t": "num"},
+            {"term": "Term", "base_coef": "Baseline", "base_t": "t", "score_coef": "With score",
+             "score_t": "t"}, ticker_col="-")
+            + '<p class="muted">sd5, sd20 = volatility over the past 5 and 20 days; low, high = '
+              "the score flags. The flags' t-values are far from ±2.</p>"})
+    return page(request, "Reconstruction error and next week's volatility", sections,
+                intro="Does the pattern of today's stock returns tell us anything about next "
+                      "week's volatility beyond what recent volatility already tells us? An "
+                      "autoencoder learns the usual patterns from 2000–2009; each later day is "
+                      "scored by the share of its moves the patterns can't explain.")
+
+
 @app.get("/news", response_class=HTMLResponse)
 def news_page(request: Request, ticker: str = ""):
     n = data.news(ticker.upper() or None, 300)
@@ -403,6 +520,18 @@ def news_page(request: Request, ticker: str = ""):
     return page(request, "Market news", sections, intro=status_note())
 
 
+def _doc_link(folder, href, text):
+    """A relative link in a report: another report opens at /doc/, a results file at /files/;
+    anything outside results/ (e.g. a script) is shown as plain text."""
+    target = posixpath.normpath(posixpath.join("" if folder == "." else folder, href))
+    for name, rel in DOCS.items():
+        if rel == target:
+            return f'<a href="/doc/{name}">{text}</a>'
+    if not target.startswith("..") and (RESULTS / target).is_file():
+        return f'<a href="/files/{target}" target="_blank">{text}</a>'
+    return text
+
+
 @app.get("/doc/{name}", response_class=HTMLResponse)
 def doc_page(request: Request, name: str):
     if name not in DOCS or not (RESULTS / DOCS[name]).exists():
@@ -413,6 +542,8 @@ def doc_page(request: Request, name: str):
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
     prefix = "/files/" + ("" if folder == "." else folder + "/")
     body = re.sub(r'src="(?!/|https?:)([^"]+)"', lambda m: f'src="{prefix}{m.group(1)}"', body)
+    body = re.sub(r'<a href="(?!/|https?:|#|mailto:)([^"]+)">(.*?)</a>',
+                  lambda m: _doc_link(folder, m.group(1), m.group(2)), body)
     return page(request, Path(rel).name, [{"title": None, "html": f'<div class="md">{body}</div>'}])
 
 
@@ -429,6 +560,8 @@ CSV_API = {  # name -> results file
     "event_study": f"{EES}/summary.csv", "quarter_pooled": f"{EES}/quarter_pooled.csv",
     "projections": "price_projection/projections.csv",
     "projections_own_history": "price_projection/projections_own_history.csv",
+    "volatility_summary": f"{RV}/summary.csv", "volatility_by_year": f"{RV}/by_year.csv",
+    "volatility_groups": f"{RV}/groups.csv",
 }
 
 

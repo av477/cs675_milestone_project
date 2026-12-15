@@ -66,7 +66,8 @@ FINNHUB = "https://finnhub.io/api/v1"
 
 SEC_FORMS = {"8-K", "8-K/A", "10-Q", "10-K", "6-K", "S-1", "SC 13D", "SC 13G"}
 SEC_LOOKBACK_DAYS = 30      # filings older than this are not "news"
-NEWS_KEEP_DAYS = 14         # rows in latest_news.csv
+NEWS_KEEP_DAYS = int(os.environ.get("NEWS_KEEP_DAYS", 14))   # older news is deleted (0 = keep all)
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SOURCE_RANK = {"nasdaq": 0, "finnhub": 1, "estimate": 2}
 TIME_LABEL = {"time-pre-market": "before open", "time-after-hours": "after close",
               "bmo": "before open", "amc": "after close"}
@@ -108,11 +109,43 @@ def save_calendar(con, rows):
     con.commit()
 
 
+def news_cutoff(days=None):
+    """UTC timestamp 'YYYY-MM-DDTHH:MM:SS' before which news counts as old (None = keep all)."""
+    days = NEWS_KEEP_DAYS if days is None else days
+    if days <= 0:
+        return None
+    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def is_old(published, cutoff):
+    """True if an ISO-dated item is older than cutoff; items with no readable date are kept."""
+    return bool(cutoff and published and ISO_DATE.match(published) and published[:19] < cutoff)
+
+
+def prune_news(con, days=None):
+    """Delete news older than `days` (default NEWS_KEEP_DAYS). Returns the number deleted.
+
+    Items are aged by their published date; an item whose date isn't ISO is aged by when
+    it was fetched instead.
+    """
+    cutoff = news_cutoff(days)
+    if cutoff is None:
+        return 0
+    iso = "published GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'"
+    cur = con.execute(f"DELETE FROM news WHERE ({iso} AND substr(published, 1, 19) < ?) "
+                      f"OR (NOT ({iso}) AND substr(fetched_at, 1, 19) < ?)", (cutoff, cutoff))
+    con.commit()
+    return cur.rowcount
+
+
 def save_news(con, items):
-    """Insert items not seen before; return the new ones."""
+    """Insert items not seen before and not older than NEWS_KEEP_DAYS; return the new ones."""
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    cutoff = news_cutoff()
     new = []
     for it in items:
+        if is_old(it["published"], cutoff):
+            continue   # e.g. SEC filings look back 30 days; don't store what pruning deletes
         key = hashlib.sha1(f"{it['ticker']}|{it['url'] or it['title']}".encode()).hexdigest()
         cur = con.execute("INSERT OR IGNORE INTO news VALUES (?,?,?,?,?,?,?,?)",
                           (key, it["ticker"], it["published"], it["source"], it["kind"],
@@ -319,6 +352,9 @@ def poll_news(con, session, tickers, args, sec):
             print(f" {flag} {it['published'][:16]:16}  {it['ticker']:6} {it['source']:7} "
                   f"{it['title'][:110]}")
         log(f"news: {len(new_all)} new items")
+    removed = prune_news(con)
+    if removed:
+        log(f"news: deleted {removed} items older than {NEWS_KEEP_DAYS} days")
     return releases
 
 

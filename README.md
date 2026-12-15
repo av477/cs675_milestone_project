@@ -346,6 +346,7 @@ python market_listener.py --once
 ```
 
 Keep it running. News is checked every 5 minutes and the earnings calendar every 8 hours.
+News older than 14 days (`NEWS_KEEP_DAYS`) is deleted from the database after each pass.
 Stop it with Ctrl+C. `--quiet-first` stores the existing headlines without printing them,
 so only new items are shown:
 
@@ -384,8 +385,8 @@ layout, tests, Docker Hub publishing, hosting) is in [webapp/README.md](webapp/R
 | `/` | Overview cards, earnings in the next 45 days, latest news |
 | `/upcoming` | Next earnings date for all 88 analyzed stocks, filterable by group (watchlist, top performers, worst on earnings …) |
 | `/stock/{ticker}` | Next earnings, chance to beat, per-quarter record, yearly returns, projections, news |
-| `/backtest`, `/earnings`, `/worst`, `/probability`, `/top-performers`, `/projections` | The tables and charts from `results/` |
-| `/news`, `/doc/findings` | Headlines and filings; FINDINGS.md, PROJECTIONS.md and REPORT.md rendered |
+| `/backtest`, `/earnings`, `/worst`, `/probability`, `/top-performers`, `/projections`, `/volatility` | The tables and charts from `results/` |
+| `/news`, `/doc/findings` | Headlines and filings; FINDINGS.md, PROJECTIONS.md, REPORT.md and the volatility study's findings and guide rendered |
 | `/docs` | JSON API: `/api/upcoming`, `/api/stock/{ticker}`, `/api/news`, `/api/results/{name}`, `/api/status`, `POST /api/refresh` |
 
 **Chance to beat the market:** the probability that the stock's day-0 return beats the
@@ -447,6 +448,7 @@ docker run -p 8000:8000 -v cs675-state:/app/state cs675-web
 | `SEC_USER_AGENT` | off | `"Your Name you@example.com"`: adds SEC filings and flags official earnings releases |
 | `FINNHUB_API_KEY` | off | adds Finnhub's calendar and news |
 | `CALENDAR_HOURS` / `NEWS_MINUTES` | 8 / 30 | refresh intervals |
+| `NEWS_KEEP_DAYS` | 14 | news older than this is deleted (`0` keeps everything) |
 | `DAYS_AHEAD` | 120 | how far ahead to look for earnings dates |
 | `AUTO_REFRESH` | 1 | set to 0 to refresh only through the button or the API |
 | `PORT` | 8000 | port to listen on (cloud hosts set this) |

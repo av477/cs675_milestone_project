@@ -57,10 +57,12 @@ docker compose up --build
 | `/probability` | How likely the worst stock-quarters are to lag again |
 | `/top-performers` | Top 30 stocks by 10-year growth, with each year's return |
 | `/projections` | 1-, 5- and 10-year price projections and how well past forecasts did |
+| `/volatility` | Volatility study: does today's autoencoder reconstruction error help forecast next week's market volatility? Answer cards, score-group chart, tests by year, regime and model |
 | `/news` | Latest headlines and filings (`?ticker=` to filter) |
-| `/doc/findings`, `/doc/projections`, `/doc/report` | The project's markdown write-ups |
+| `/doc/findings`, `/doc/projections`, `/doc/report`, `/doc/volatility-findings`, `/doc/volatility-guide` | The project's markdown write-ups (links between them work in the app) |
 | `/docs` | Interactive API documentation |
 
+Each tab has its own color, which the page's titles, section edges and cards share.
 Every table sorts when you click a column header. The **Refresh data** button fetches the
 calendar and news at once.
 
@@ -110,7 +112,8 @@ Oct–Dec Q3.
   `DAYS_AHEAD` days, Finnhub if a key is set, and an estimate from each company's past release
   dates when no date is announced yet.
 - **News** every `NEWS_MINUTES` (default 30): Yahoo Finance RSS, plus SEC filings and Finnhub
-  news when configured.
+  news when configured. After each news refresh, items older than `NEWS_KEEP_DAYS` (default 14)
+  are deleted, so the database and the item count stay small.
 
 Everything goes into the listener's SQLite database (`LISTENER_DB`). The pages read it on every
 request, so a refresh shows up at once. After a restart the app checks the database's newest
@@ -126,6 +129,7 @@ All optional, as environment variables:
 | `FINNHUB_API_KEY` | off | adds Finnhub's calendar and news |
 | `CALENDAR_HOURS` | 8 | hours between calendar refreshes |
 | `NEWS_MINUTES` | 30 | minutes between news refreshes |
+| `NEWS_KEEP_DAYS` | 14 | news older than this is deleted (`0` keeps everything) |
 | `DAYS_AHEAD` | 120 | how far ahead to look for earnings dates |
 | `AUTO_REFRESH` | 1 | `0` turns the background thread off (the button and API still work) |
 | `LISTENER_DB` | `data/market_listener.db` | where the calendar and news are stored |
