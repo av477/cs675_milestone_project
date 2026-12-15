@@ -48,6 +48,7 @@ projections** for 10 large stocks, checked against what actually happened.
 | 8. Market listener | `market_listener.py` | `results/top30_symbols.csv` + live web sources | `data/market_listener.db`, `results/market_listener/` |
 | 9. Top performers | `top_performers.py` | `data/clean_daily.parquet` | `results/top_performers/` |
 | 10. Market direction | `direction_forecast.py` | `data/clean_daily.parquet` | `results/direction_forecast/` |
+| 11. Reconstruction score | `reconstruction_volatility.py` | `data/clean_daily.parquet` | `results/reconstruction_volatility/` ([plain-language guide](results/reconstruction_volatility/STUDY_reconstruction_error_and_future_volatility.md)) |
 
 **Cleaning rules** (`clean_data.py`): returns use **Adj Close** (split- and dividend-adjusted),
 prices of 0 are treated as missing, a suspicious ticker (CICC) is removed, and only data
@@ -494,6 +495,7 @@ token); setup steps are in [webapp/README.md](webapp/README.md#docker-and-docker
 ├── market_listener.py           # upcoming earnings dates and live news for a watchlist
 ├── top_performers.py            # top 30 stocks by 10-year growth, with each year's return
 ├── direction_forecast.py       # 5- and 10-day market direction vs always-up, overlap checks
+├── reconstruction_volatility.py # autoencoder reconstruction score vs next-week volatility
 ├── webapp/                      # FastAPI site: results, upcoming earnings + beat chances, news
 ├── Dockerfile, docker-compose.yml, requirements-web.txt   # web app deployment
 ├── tests/, requirements-dev.txt, pytest.ini                # web app tests (pytest)
