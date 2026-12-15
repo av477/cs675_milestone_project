@@ -110,7 +110,8 @@ Oct–Dec Q3.
   `DAYS_AHEAD` days, Finnhub if a key is set, and an estimate from each company's past release
   dates when no date is announced yet.
 - **News** every `NEWS_MINUTES` (default 30): Yahoo Finance RSS, plus SEC filings and Finnhub
-  news when configured.
+  news when configured. After each news refresh, items older than `NEWS_KEEP_DAYS` (default 14)
+  are deleted, so the database and the item count stay small.
 
 Everything goes into the listener's SQLite database (`LISTENER_DB`). The pages read it on every
 request, so a refresh shows up at once. After a restart the app checks the database's newest
@@ -126,6 +127,7 @@ All optional, as environment variables:
 | `FINNHUB_API_KEY` | off | adds Finnhub's calendar and news |
 | `CALENDAR_HOURS` | 8 | hours between calendar refreshes |
 | `NEWS_MINUTES` | 30 | minutes between news refreshes |
+| `NEWS_KEEP_DAYS` | 14 | news older than this is deleted (`0` keeps everything) |
 | `DAYS_AHEAD` | 120 | how far ahead to look for earnings dates |
 | `AUTO_REFRESH` | 1 | `0` turns the background thread off (the button and API still work) |
 | `LISTENER_DB` | `data/market_listener.db` | where the calendar and news are stored |

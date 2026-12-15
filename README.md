@@ -346,6 +346,7 @@ python market_listener.py --once
 ```
 
 Keep it running. News is checked every 5 minutes and the earnings calendar every 8 hours.
+News older than 14 days (`NEWS_KEEP_DAYS`) is deleted from the database after each pass.
 Stop it with Ctrl+C. `--quiet-first` stores the existing headlines without printing them,
 so only new items are shown:
 
@@ -447,6 +448,7 @@ docker run -p 8000:8000 -v cs675-state:/app/state cs675-web
 | `SEC_USER_AGENT` | off | `"Your Name you@example.com"`: adds SEC filings and flags official earnings releases |
 | `FINNHUB_API_KEY` | off | adds Finnhub's calendar and news |
 | `CALENDAR_HOURS` / `NEWS_MINUTES` | 8 / 30 | refresh intervals |
+| `NEWS_KEEP_DAYS` | 14 | news older than this is deleted (`0` keeps everything) |
 | `DAYS_AHEAD` | 120 | how far ahead to look for earnings dates |
 | `AUTO_REFRESH` | 1 | set to 0 to refresh only through the button or the API |
 | `PORT` | 8000 | port to listen on (cloud hosts set this) |
