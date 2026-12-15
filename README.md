@@ -48,7 +48,7 @@ projections** for 10 large stocks, checked against what actually happened.
 | 8. Market listener | `market_listener.py` | `results/top30_symbols.csv` + live web sources | `data/market_listener.db`, `results/market_listener/` |
 | 9. Top performers | `top_performers.py` | `data/clean_daily.parquet` | `results/top_performers/` |
 | 10. Market direction | `direction_forecast.py` | `data/clean_daily.parquet` | `results/direction_forecast/` |
-| 11. Reconstruction score | `reconstruction_volatility.py` | `data/clean_daily.parquet` | `results/reconstruction_volatility/` |
+| 11. Reconstruction score | `reconstruction_volatility.py` | `data/clean_daily.parquet` | `results/reconstruction_volatility/` ([plain-language guide](results/reconstruction_volatility/STUDY_reconstruction_error_and_future_volatility.md)) |
 
 **Cleaning rules** (`clean_data.py`): returns use **Adj Close** (split- and dividend-adjusted),
 prices of 0 are treated as missing, a suspicious ticker (CICC) is removed, and only data
