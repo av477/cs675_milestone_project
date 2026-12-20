@@ -459,10 +459,10 @@ which the container doesn't know. Export that root as a `.crt` file into `certs/
 `certs/README.txt`) and build again. The image trusts every `certs/*.crt`, for pip and for the
 app's own requests. Those files are git-ignored.
 
-**Cloud hosting:** the same Dockerfile works on any host that builds from a Dockerfile and
+**Cloud hosting:** [Render_Setup.md](Render_Setup.md) has the steps for Render. The same Dockerfile works on any host that builds from a Dockerfile and
 sets `PORT`, such as Render, Railway, Fly.io, Google Cloud Run or Azure Container Apps. Point
 it at this repository. Add a persistent disk mounted at `/app/state` to keep the news
-history; without one, the app rebuilds the calendar and news within a minute of starting.
+history; without one, the app rebuilds the calendar and news within a few minutes of starting.
 
 **Tests:** `tests/` covers the web app: the probability model, table formatting, every page
 and API endpoint, escaping of user input and the refresh logic, with no network access.

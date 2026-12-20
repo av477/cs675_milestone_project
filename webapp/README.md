@@ -208,8 +208,7 @@ docker run -p 8000:8000 -v cs675-state:/app/state <your-docker-hub-user>/cs675-w
 Any host that runs a Docker image or builds from a Dockerfile works. It must set `PORT` or
 expose 8000, and ideally give the app a persistent disk at `/app/state`.
 
-- **Render**: New Web Service → this repository → runtime Docker → health check `/health`;
-  add a disk at `/app/state` on paid plans.
+- **Render**: step-by-step guide in [Render_Setup.md](../Render_Setup.md).
 - **Railway**: deploy from the GitHub repository and add a volume at `/app/state`; set
   `RAILWAY_RUN_UID=0` so the app can write to the volume.
 - **Fly.io**: `fly launch`, then `fly volumes create state` mounted at `/app/state`.
